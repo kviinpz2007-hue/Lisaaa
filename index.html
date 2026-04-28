@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Minha Lisa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap');
+
+        :root {
+            --roxo-neon: #a020f0;
+            --roxo-claro: #cf91ff;
+            --laranja: #ff8c00;
+            --amarelo: #ffeb3b;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a0b2e 0%, #000000 100%);
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Partículas de Fundo */
+        .bg-glow {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(160, 32, 240, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 140, 0, 0.1) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        /* Balão de Notificação Estilo iOS */
+        .bubble {
+            background: rgba(106, 13, 173, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 10px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(207, 145, 255, 0.5);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(160, 32, 240, 0.4);
+            animation: floatAnim 3s infinite ease-in-out;
+            z-index: 10;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Título Neon Impactante */
+        h1 {
+            text-align: center;
+            font-size: 42px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 0;
+            color: var(--laranja);
+            text-shadow: 0 0 10px var(--roxo-neon), 0 0 20px var(--roxo-neon), 0 0 40px rgba(160, 32, 240, 0.6);
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin: 15px 0 35px 0;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Card Glassmorphism (O efeito da foto) */
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(160, 32, 240, 0.5);
+            border-radius: 30px;
+            padding: 35px 25px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(160, 32, 240, 0.1);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .card-title span { color: var(--amarelo); text-shadow: 0 0 10px rgba(255, 235, 59, 0.5); }
+
+        .text-content {
+            font-size: 16px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            white-space: pre-wrap;
+            text-align: left;
+            font-weight: 300;
+        }
+
+        /* Corações Roxos com Brilho Intenso */
+        .heart {
+            position: fixed;
+            color: var(--roxo-claro);
+            z-index: 5;
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px var(--roxo-neon));
+            animation: moveUp 4s ease-in forwards;
+        }
+
+        @keyframes moveUp {
+            0% { transform: translateY(100vh) scale(0.3) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-20vh) scale(1.5) rotate(45deg); opacity: 0; }
+        }
+
+        .hint {
+            margin-top: 40px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+        }
+
+        audio { display: none; }
+    </style>
+</head>
+<body onclick="start()">
+
+    <div class="bg-glow"></div>
+
+    <audio id="musica" loop>
+        <source src="música.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="bubble" id="notificacao">...</div>
+
+    <h1>Para Minha<br><span id="nome-titulo"></span></h1>
+    <p class="subtitle">Eu te amo minha princesa</p>
+
+    <div class="card">
+        <div class="card-title">Você <span>É</span> Incrivel 💛</div>
+        <div class="text-content" id="meu-texto"></div>
+    </div>
+
+    <p class="hint">Toca no ecrã para libertar a música e os corações 🎵</p>
+
+    <script>
+        // --- CONFIGURAÇÃO DE NOME ÚNICA ---
+        const NOME = "Lisa"; 
+
+        // --- O TEU TEXTÃO ---
+        const TEXTO = `Oii {nome},
+
+De vez em quando, percebo que estou apenas te admirando, tentando processar a incrível sorte que tive ao cruzar o seu caminho. O que sinto por você é intenso, uma afeição que me impulsiona a ser melhor a cada dia, crescendo constantemente para te ver feliz e assegurar que você se sinta a pessoa mais amada do universo. Sou completamente apaixonado por cada detalhe seu, desde o brilho do seu olhar até seu cabelo cacheado, que considero a coisa mais bela que existe, sem mencionar o seu sorriso, que me desconcerta por completo e ilumina os meus dias.
+Meu objetivo na vida é edificar nosso futuro em conjunto, passo a passo, erguendo nosso espaço e nossa narrativa. Busco viver ao seu lado, mas também estou ansioso para compartilhar a vida nas pequenas coisas, desejo sentar ao seu lado na calçada, vendo o tempo passar, sem pressa alguma, simplesmente desfrutando de sua presença. Comendo comidas que você ama, pipoca com chocolate, pizza, açaí e quem sabe até um sorvete, compartilhando não só a comida, mas a felicidade e todos os planos que ainda concretizaremos.
+Desejo me casar com você, te mimar e permanecer ao seu lado em cada pequena conquista. Quero ser a pessoa certa, sendo seu refúgio e a razão da sua felicidade. Você é a minha vida diária, a pessoa com quem quero construir um lar e viver uma vida plena de parceria e imenso amor.
+
+O mundo é nosso, {nome}!`;
+
+        // ---------------------------------
+
+        function setup() {
+            document.getElementById('nome-titulo').innerText = NOME;
+            document.getElementById('meu-texto').innerText = TEXTO.replace(/{nome}/g, NOME);
+            
+            const frases = [
+                `🌟 Minha estrela, ${NOME}!`,
+                "💜 O mundo é nosso, meu amor",
+                "✨ Cada dia mais apaixonado",
+                `🌸 ${NOME} Eu te amo`
+            ];
+            
+            let i = 0;
+            document.getElementById('notificacao').innerText = frases[0];
+            setInterval(() => {
+                i = (i + 1) % frases.length;
+                document.getElementById('notificacao').innerText = frases[i];
+            }, 4000);
+        }
+
+        let isRunning = false;
+        function start() {
+            document.getElementById('musica').play().catch(() => {});
+            if(!isRunning) {
+                setInterval(() => {
+                    const h = document.createElement('div');
+                    h.className = 'heart';
+                    h.innerHTML = '💜';
+                    h.style.left = Math.random() * 100 + 'vw';
+                    h.style.fontSize = Math.random() * 30 + 10 + 'px';
+                    document.body.appendChild(h);
+                    setTimeout(() => h.remove(), 4000);
+                }, 300);
+                isRunning = true;
+            }
+        }
+
+        setup();
+    </script>
+</body>
+</html>
